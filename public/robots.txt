@@ -1,0 +1,3 @@
+# TeachDesk is a personal teacher tool. Please don't index it.
+User-agent: *
+Disallow: /

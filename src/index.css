@@ -1,0 +1,49 @@
+@import './fonts.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ── */
+html, body, #root { height: 100%; }
+body {
+  @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  font-feature-settings: 'cv11', 'ss01'; /* Inter: clearer digits and letters */
+}
+/* Arabic reads better slightly larger and with more line height. */
+html[lang='ar'] body { line-height: 1.65; }
+/* Stop iOS from zooming in when a text field is focused (needs >= 16px). */
+input, select, textarea { font-size: 16px; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* ── Reusable building blocks (used on every screen) ── */
+@layer components {
+  .card { @apply rounded-3xl border border-slate-200/80 bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 dark:shadow-none; }
+  .btn { @apply inline-flex min-h-[46px] select-none items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45; }
+  .btn-primary { @apply btn bg-brand-700 text-white shadow-sm shadow-brand-900/20 hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400; }
+  .btn-soft { @apply btn bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700; }
+  .btn-tint { @apply btn bg-brand-50 text-brand-800 hover:bg-brand-100 dark:bg-brand-950 dark:text-brand-200 dark:hover:bg-brand-900; }
+  .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }
+  .btn-icon { @apply inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-200/70 active:scale-95 dark:text-slate-300 dark:hover:bg-slate-800; }
+  .input { @apply min-h-[46px] w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100; }
+  .label { @apply mb-1.5 block text-sm font-medium text-slate-600 dark:text-slate-400; }
+  .chip { @apply inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition active:scale-95; }
+  .chip-on { @apply chip bg-brand-700 text-white shadow-sm dark:bg-brand-500 dark:text-brand-950; }
+  .chip-off { @apply chip border border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300; }
+  .section-title { @apply mb-2.5 mt-6 flex items-center gap-2 px-1 text-[13px] font-semibold text-slate-500 dark:text-slate-400; }
+  .list { @apply divide-y divide-slate-100 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-soft dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none; }
+  .row { @apply flex min-h-[58px] w-full items-center gap-3 bg-white px-4 py-3 text-start transition hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800/60; }
+}
+
+/* Arabic text renders in RTL wherever it appears, even inside the English UI. */
+.auto-dir { unicode-bidi: plaintext; text-align: start; }
+
+/* Hide scrollbars on horizontal chip rows (they still scroll). */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Respect "Reduce motion" (iOS Settings → Accessibility): no animations or smooth transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

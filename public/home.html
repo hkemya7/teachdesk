@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeachDesk — See which skill to reteach</title>
+<meta name="description" content="For busy English teachers. Enter marks once, TeachDesk finds the weak skill, builds Smart Groups, and gives you the reteaching plan.">
+<style>
+  :root{
+    --ink-deep:#042f2e; --teal:#073b3a; --teal-2:#0b4f4a;
+    --cream:#fff6e5; --paper:#fffdf7; --mint:#bfe8d2; --mint-soft:#e3f4ea;
+    --coral:#c2432b; --coral-bright:#e86a4a; --marigold:#f2b33d;
+    --ink:#17312f; --muted:#46625d; --line:#d8e6dc;
+    --shadow:0 24px 54px rgba(0,0,0,.34);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    background:#eaf4ec;
+  }
+  ::selection{background:var(--marigold);color:var(--ink-deep)}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--marigold);outline-offset:3px;border-radius:8px}
+
+  header{max-width:1180px;margin:0 auto;padding:24px 24px 0;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--cream)}
+  .brand{display:flex;align-items:center;gap:11px;font-size:1.35rem;font-weight:800;letter-spacing:-.02em}
+  .brand-mark{width:42px;height:42px;border-radius:13px;background:var(--coral);color:#fff;
+    display:grid;place-items:center;flex:none;transform:rotate(-4deg)}
+  .brand span{color:var(--marigold)}
+  .top-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+  .offline{color:#c7e8d8;font-weight:650;font-size:.95rem}
+  .lang{border:1.5px solid var(--mint);background:transparent;color:var(--cream);
+    border-radius:999px;padding:7px 16px;font-weight:750}
+  .lang:hover{background:rgba(191,232,210,.16)}
+
+  .stage{background:var(--ink-deep)}
+  .hero-wrap{max-width:1180px;margin:0 auto;padding:52px 24px 84px}
+  main{max-width:1180px;margin:0 auto;padding:8px 24px 76px}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center;color:var(--cream)}
+  h1{font-size:clamp(2.4rem,5.4vw,4.3rem);line-height:1.05;letter-spacing:-.032em;
+    margin:0 0 24px;text-wrap:balance}
+  h1 em{font-style:normal;color:var(--ink-deep);background:var(--marigold);
+    padding:0 .14em;border-radius:.14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .lede{font-size:1.2rem;color:#c7e8d8;max-width:34rem;margin:0 0 34px}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:32px}
+  .btn{border-radius:14px;padding:15px 24px;font-weight:800;font-size:1.02rem;
+    border:2px solid transparent;text-decoration:none;display:inline-flex;align-items:center;gap:9px;
+    transition:transform .18s ease,background .18s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--coral);color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .btn-primary:hover{background:#b93a24}
+  .btn-secondary{background:transparent;color:var(--cream);border-color:var(--mint)}
+  .btn-secondary:hover{background:rgba(191,232,210,.14)}
+  .trust{list-style:none;margin:0;padding:0;display:grid;gap:9px;color:#c7e8d8;font-weight:650}
+  .trust li{display:flex;gap:10px;align-items:flex-start}
+  .trust svg{flex:none;margin-top:3px;color:var(--marigold)}
+
+  .snapshot{background:var(--paper);color:var(--ink);border-radius:26px;
+    box-shadow:var(--shadow);padding:28px;transform:rotate(1.2deg)}
+  .snap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:6px}
+  .snap-head h2{margin:0;font-size:1.28rem;color:var(--teal);letter-spacing:-.015em}
+  .snap-sub{color:var(--muted);margin:2px 0 0;font-size:.96rem}
+  .badge{background:var(--ink-deep);color:var(--marigold);font-weight:850;font-size:.74rem;
+    letter-spacing:.09em;padding:5px 10px;border-radius:999px;flex:none}
+  .skill{text-align:start;background:none;border:0;border-radius:14px;
+    padding:13px 12px;margin:4px -12px;width:calc(100% + 24px)}
+  .skill:hover{background:var(--mint-soft)}
+  .skill[aria-pressed="true"]{background:#fdf0d3}
+  .skill-row{display:flex;justify-content:space-between;gap:14px;font-weight:750}
+  .skill-row output{font-variant-numeric:tabular-nums;color:var(--teal)}
+  .bar{display:block;height:12px;background:#e8efe9;border-radius:999px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--teal-2);
+    transition:width 1s cubic-bezier(.16,1,.3,1)}
+  .skill.weak .bar i{background:var(--coral-bright)}
+  .skill.mid .bar i{background:var(--marigold)}
+  .reteach{margin-top:20px;background:var(--marigold);color:var(--ink);border-radius:16px;padding:18px 20px}
+  .reteach strong{display:block;font-size:1.05rem;margin-bottom:3px}
+  .reteach p{margin:0;color:#4a3510;font-weight:600}
+
+  section.panel{margin-top:84px;background:var(--paper);border:1px solid var(--line);
+    border-radius:26px;box-shadow:0 18px 44px rgba(7,59,58,.13);padding:34px}
+  section.panel[hidden]{display:none}
+  section.panel h2{margin:0 0 8px;color:var(--teal);font-size:1.7rem;letter-spacing:-.02em}
+  section.panel .intro{color:var(--muted);margin:0 0 26px;max-width:44rem}
+  .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .group{border-radius:18px;padding:22px}
+  .group:nth-child(1){background:#fbe3d9;color:#5a2a1e}
+  .group:nth-child(2){background:#fbebc8;color:#5c4310}
+  .group:nth-child(3){background:#ddf2e4;color:#0b3d2e}
+  .group h3{margin:0 0 4px}
+  .group .count{font-weight:750;margin:0 0 12px;opacity:.85}
+  .group p{margin:0}
+  .group .method{margin-top:14px;font-weight:850}
+  form{display:grid;grid-template-columns:1.4fr .7fr .7fr auto;gap:14px;align-items:end}
+  label{font-weight:750;color:var(--teal);display:grid;gap:7px}
+  input,select{font:inherit;padding:13px 14px;border:1.5px solid #b9d2c2;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+  form .btn-primary{box-shadow:none}
+  .form-note{color:var(--muted);margin:16px 0 0}
+  .success{margin-top:22px;background:var(--mint-soft);border:1px solid var(--mint);
+    border-radius:16px;padding:18px 20px;color:var(--teal);font-weight:700}
+  .success[hidden]{display:none}
+  footer{max-width:1180px;margin:0 auto;padding:0 24px 42px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-weight:650}
+  [dir="rtl"] .skill{text-align:right}
+  [dir="rtl"] .snapshot{transform:rotate(-1.2deg)}
+  @media (max-width:880px){
+    
+    .hero{grid-template-columns:1fr;gap:40px}
+    .snapshot{transform:none}
+    .groups{grid-template-columns:1fr}
+    form{grid-template-columns:1fr}
+    .hero-wrap{padding-top:34px;padding-bottom:64px}
+    section.panel{padding:26px 22px;margin-top:56px}
+    .btn{width:100%;justify-content:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .bar i,.btn{transition:none}
+  }
+
+  /* v3 — push further */
+  .stage{position:relative;overflow:hidden}
+  .shapes{position:absolute;inset:0;pointer-events:none}
+  .sun{position:absolute;width:520px;height:520px;border-radius:50%;
+    background:var(--marigold);top:-210px;inset-inline-end:-90px;opacity:.92}
+  .arc{position:absolute;width:340px;height:340px;border-radius:50%;
+    border:44px solid var(--coral-bright);bottom:-190px;inset-inline-start:-110px;opacity:.85}
+  .dots{position:absolute;width:300px;height:190px;bottom:36px;inset-inline-end:6%;
+    background-image:radial-gradient(rgba(191,232,210,.55) 2.2px, transparent 2.3px);
+    background-size:22px 22px}
+  header,.hero-wrap{position:relative;z-index:1}
+  h1{font-size:clamp(2.7rem,6.2vw,5rem)}
+  h1 em{display:inline-block;transform:rotate(-1.6deg)}
+  .btn{border-radius:999px;padding:16px 28px}
+  .btn-secondary{background:var(--mint);color:var(--ink-deep);border-color:var(--mint)}
+  .btn-secondary:hover{background:#d3f0df}
+  .trust{display:flex;flex-wrap:wrap;gap:10px}
+  .trust li{background:rgba(255,246,229,.1);border:1px solid rgba(191,232,210,.45);
+    border-radius:999px;padding:7px 14px 7px 11px}
+  [dir="rtl"] .trust li{padding:7px 11px 7px 14px}
+  .snapshot{transform:rotate(2deg);border-radius:8px 26px 26px 26px}
+  .snapshot::before{content:"";position:absolute;top:-16px;inset-inline-start:38%;
+    width:130px;height:32px;background:rgba(242,179,61,.85);transform:rotate(-3deg);
+    border-radius:3px}
+  .snapshot{position:relative}
+  .skill-row output{font-size:1.35rem;font-weight:850}
+  .bar{height:16px}
+  .reteach{position:relative;overflow:hidden}
+  .reteach::after{content:"RETEACH";position:absolute;inset-inline-end:12px;bottom:8px;
+    font-weight:900;letter-spacing:.14em;font-size:.8rem;color:rgba(4,47,46,.35);
+    border:2.5px solid rgba(4,47,46,.35);border-radius:6px;padding:2px 8px;transform:rotate(-6deg)}
+  .marquee{background:var(--marigold);color:var(--ink-deep);overflow:hidden;
+    padding:13px 18px;font-weight:900;letter-spacing:0;white-space:nowrap}
+  .marquee-track{display:inline-block;animation:scroll 26s linear infinite}
+  .marquee-track span{margin:0 18px}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  [dir="rtl"] .marquee-track{animation-direction:reverse}
+  .group{transition:transform .25s ease}
+  .group:nth-child(1){background:var(--coral);color:#fff;transform:rotate(-1.4deg)}
+  .group:nth-child(2){background:var(--marigold);color:#4a3510;transform:rotate(1.1deg) translateY(10px)}
+  .group:nth-child(3){background:var(--teal-2);color:#e6f6ec;transform:rotate(-.8deg)}
+  .group:hover{transform:rotate(0) translateY(-4px)}
+  .group h3{font-size:1.3rem}
+  section.panel{border:0}
+  #create{background:#fdf0d3}
+  @media (max-width:880px){
+    .sun{width:340px;height:340px;top:-150px}
+    .arc{width:230px;height:230px;border-width:30px}
+    .dots{display:none}
+    .snapshot{transform:rotate(.6deg)}
+    .group:nth-child(n){transform:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .marquee-track{animation:none}
+    .group{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="shapes" aria-hidden="true"><span class="sun"></span><span class="arc"></span><span class="dots"></span></div>
+<header>
+  <div class="brand" aria-label="TeachDesk">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2Z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg>
+    </span>
+    Teach<span>Desk</span>
+  </div>
+  <div class="top-actions">
+    <span class="offline" data-en="Works offline" data-ar="يعمل دون اتصال">Works offline</span>
+    <button class="lang" id="langToggle" type="button" aria-label="Switch language">EN | عربي</button>
+  </div>
+</header>
+
+<div class="hero-wrap">
+  <div class="hero">
+    <div>
+      <h1 data-en-html="See exactly which skill your class is <em>weakest</em> in. And what to reteach."
+          data-ar-html="اعرف بالضبط ما المهارة <em>الأضعف</em> لدى صفّك. وماذا تعيد تدريسه.">See exactly which skill your class is <em>weakest</em> in. And what to reteach.</h1>
+      <p class="lede" data-en="For busy English teachers. Enter marks once — TeachDesk finds the weak skill, builds Smart Groups, and gives you the reteaching plan."
+         data-ar="لمعلمي اللغة الإنجليزية المشغولين. أدخل الدرجات مرة واحدة — وسيجد TeachDesk المهارة الضعيفة، ويكوّن مجموعات ذكية، ويعطيك خطة إعادة التدريس.">For busy English teachers. Enter marks once — TeachDesk finds the weak skill, builds Smart Groups, and gives you the reteaching plan.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="dashboard.html" id="demoBtn" data-en="Explore the 7D demo class" data-ar="استكشف صف 7D التجريبي">Explore the 7D demo class</a>
+        <a class="btn btn-secondary" href="index.html" id="createBtn" data-en="Create my class" data-ar="أنشئ صفّي">Create my class</a>
+      </div>
+      <ul class="trust">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span data-en="Your data stays on your device" data-ar="بياناتك تبقى على جهازك">Your data stays on your device</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span data-en="No account. No tracking." data-ar="لا حساب. لا تتبّع.">No account. No tracking.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg><span data-en="Free · Import from Excel anytime" data-ar="مجاني · استورد من Excel في أي وقت">Free · Import from Excel anytime</span></li>
+      </ul>
+    </div>
+
+    <div class="snapshot" aria-label="Example weakness snapshot">
+      <div class="snap-head">
+        <div>
+          <h2 data-en="Grade 7D · Weakness snapshot" data-ar="الصف 7D · لقطة نقاط الضعف">Grade 7D · Weakness snapshot</h2>
+          <p class="snap-sub" data-en="Tap a skill to see the reteaching move." data-ar="اضغط على مهارة لترى خطوة إعادة التدريس.">Tap a skill to see the reteaching move.</p>
+        </div>
+        <span class="badge" data-en="EXAMPLE" data-ar="مثال">EXAMPLE</span>
+      </div>
+
+      <button class="skill weak" type="button" aria-pressed="true"
+        data-skill-en="Main idea" data-skill-ar="الفكرة الرئيسية"
+        data-plan-en="Smart Group A (9 students) · Evidence Court method: verdict first, then prove it with details."
+        data-plan-ar="المجموعة الذكية A (9 طلاب) · طريقة محكمة الأدلة: الحكم أولاً، ثم إثباته بالتفاصيل.">
+        <span class="skill-row"><span data-en="Main idea" data-ar="الفكرة الرئيسية">Main idea</span><output>42%</output></span>
+        <span class="bar"><i data-w="42"></i></span>
+      </button>
+      <button class="skill mid" type="button" aria-pressed="false"
+        data-skill-en="Supporting details" data-skill-ar="التفاصيل الداعمة"
+        data-plan-en="Smart Group B (11 students) · Evidence hunt: highlight only the details that prove the verdict."
+        data-plan-ar="المجموعة الذكية B (11 طالباً) · صيد الأدلة: ظلّل فقط التفاصيل التي تثبت الحكم.">
+        <span class="skill-row"><span data-en="Supporting details" data-ar="التفاصيل الداعمة">Supporting details</span><output>58%</output></span>
+        <span class="bar"><i data-w="58"></i></span>
+      </button>
+      <button class="skill" type="button" aria-pressed="false"
+        data-skill-en="Vocabulary in context" data-skill-ar="المفردات في السياق"
+        data-plan-en="Whole class, 5 minutes · Clue-by-clue guessing before the dictionary. This skill is healthy — maintain it."
+        data-plan-ar="الصف كاملاً، 5 دقائق · التخمين من الأدلة قبل القاموس. هذه المهارة جيدة — حافظ عليها.">
+        <span class="skill-row"><span data-en="Vocabulary in context" data-ar="المفردات في السياق">Vocabulary in context</span><output>76%</output></span>
+        <span class="bar"><i data-w="76"></i></span>
+      </button>
+
+      <div class="reteach" aria-live="polite">
+        <strong><span data-en="Reteach first:" data-ar="أعد التدريس أولاً:">Reteach first:</span> <span id="reteachSkill">Main idea</span></strong>
+        <p id="reteachPlan">Smart Group A (9 students) · Evidence Court method: verdict first, then prove it with details.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>ENTER MARKS ONCE</span>•<span>FIND THE WEAK SKILL</span>•<span>SMART GROUPS</span>•<span>RETEACH WITH PROOF</span>•<span>أدخل الدرجات مرة واحدة</span>•<span>مجموعات ذكية</span>•<span>ENTER MARKS ONCE</span>•<span>FIND THE WEAK SKILL</span>•<span>SMART GROUPS</span>•<span>RETEACH WITH PROOF</span>•<span>أدخل الدرجات مرة واحدة</span>•<span>مجموعات ذكية</span>•</div></div>
+<main>
+  <section class="panel" id="demo" hidden tabindex="-1">
+    <h2 data-en="Grade 7D demo — Smart Groups" data-ar="تجربة 7D — المجموعات الذكية">Grade 7D demo — Smart Groups</h2>
+    <p class="intro" data-en="This is the payoff a teacher should see before entering a single mark: who needs what, and the exact reteaching move for each group."
+       data-ar="هذه هي الفائدة التي يجب أن يراها المعلم قبل إدخال أي درجة: من يحتاج ماذا، وخطوة إعادة التدريس الدقيقة لكل مجموعة.">This is the payoff a teacher should see before entering a single mark: who needs what, and the exact reteaching move for each group.</p>
+    <div class="groups">
+      <article class="group">
+        <h3>Smart Group A</h3>
+        <p class="count" data-en="9 students · Main idea 42%" data-ar="9 طلاب · الفكرة الرئيسية 42%">9 students · Main idea 42%</p>
+        <p data-en="Students pick a detail instead of the verdict. Reteach with a short text, whole on one screen." data-ar="يختار الطلاب تفصيلاً بدل الحكم. أعد التدريس بنص قصير كامل على شاشة واحدة.">Students pick a detail instead of the verdict. Reteach with a short text, whole on one screen.</p>
+        <p class="method">Evidence Court</p>
+      </article>
+      <article class="group">
+        <h3>Smart Group B</h3>
+        <p class="count" data-en="11 students · Supporting details 58%" data-ar="11 طالباً · التفاصيل الداعمة 58%">11 students · Supporting details 58%</p>
+        <p data-en="Students find details but cannot say why they prove the main idea. Add the because-step." data-ar="يجد الطلاب التفاصيل لكن لا يستطيعون شرح لماذا تثبت الفكرة الرئيسية. أضف خطوة «لأن».">Students find details but cannot say why they prove the main idea. Add the because-step.</p>
+        <p class="method" data-en="Evidence hunt + because" data-ar="صيد الأدلة + لأن">Evidence hunt + because</p>
+      </article>
+      <article class="group">
+        <h3 data-en="Ready to stretch" data-ar="جاهزون للتحدي">Ready to stretch</h3>
+        <p class="count" data-en="8 students · Vocabulary 76%" data-ar="8 طلاب · المفردات 76%">8 students · Vocabulary 76%</p>
+        <p data-en="Give them topic vs. central idea — the trap strong readers still fall into." data-ar="أعطهم الموضوع مقابل الفكرة الرئيسية — الفخ الذي يقع فيه حتى القرّاء الأقوياء.">Give them topic vs. central idea — the trap strong readers still fall into.</p>
+        <p class="method" data-en="Challenge text" data-ar="نص تحدٍّ">Challenge text</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="create" hidden tabindex="-1">
+    <h2 data-en="Create my class" data-ar="أنشئ صفّي">Create my class</h2>
+    <p class="intro" data-en="Thirty seconds. No account, nothing leaves this device. You can import names and marks from Excel right after."
+       data-ar="ثلاثون ثانية. لا حساب، ولا شيء يغادر هذا الجهاز. يمكنك استيراد الأسماء والدرجات من Excel بعد ذلك مباشرة.">Thirty seconds. No account, nothing leaves this device. You can import names and marks from Excel right after.</p>
+    <form id="createForm">
+      <label><span data-en="Class name" data-ar="اسم الصف">Class name</span>
+        <input id="className" name="className" required maxlength="40" placeholder="Grade 7D" autocomplete="off">
+      </label>
+      <label><span data-en="Grade" data-ar="المرحلة">Grade</span>
+        <select id="grade" name="grade"><option>6</option><option selected>7</option><option>8</option></select>
+      </label>
+      <label><span data-en="Students" data-ar="الطلاب">Students</span>
+        <input id="students" name="students" type="number" min="1" max="60" value="28" required>
+      </label>
+      <button class="btn btn-primary" type="submit" data-en="Create class" data-ar="إنشاء الصف">Create class</button>
+    </form>
+    <p class="form-note" data-en="Test page only — this does not change your live TeachDesk site or save anything online."
+       data-ar="صفحة اختبار فقط — لا تغيّر موقع TeachDesk الحالي ولا تحفظ شيئاً على الإنترنت.">Test page only — this does not change your live TeachDesk site or save anything online.</p>
+    <div class="success" id="success" hidden aria-live="polite"></div>
+  </section>
+</main>
+
+<footer>
+  <span data-en="Made by an English teacher in Kuwait" data-ar="صنعه معلم لغة إنجليزية في الكويت">Made by an English teacher in Kuwait</span>
+  <span data-en="Test first screen · Live site unchanged" data-ar="شاشة أولى للاختبار · الموقع الحالي دون تغيير">Test first screen · Live site unchanged</span>
+</footer>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  let lang = 'en';
+
+  requestAnimationFrame(() => $$('.bar i').forEach(b => b.style.width = b.dataset.w + '%'));
+  $$('.skill output').forEach(o => {
+    const target = parseInt(o.textContent, 10), t0 = performance.now();
+    (function tick(t){ const k = Math.min(1, (t - t0) / 1000);
+      o.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + '%';
+      if (k < 1) requestAnimationFrame(tick); })(t0);
+  });
+  const stage = document.querySelector('.stage');
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    stage.addEventListener('pointermove', e => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      document.querySelector('.sun').style.translate = `${x * -18}px ${y * -14}px`;
+      document.querySelector('.arc').style.translate = `${x * 14}px ${y * 10}px`;
+    });
+  }
+
+  function setReteach(btn){
+    $$('.skill').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    $('#reteachSkill').textContent = btn.dataset['skill' + (lang === 'ar' ? 'Ar' : 'En')];
+    $('#reteachPlan').textContent = btn.dataset['plan' + (lang === 'ar' ? 'Ar' : 'En')];
+  }
+  $$('.skill').forEach(b => b.addEventListener('click', () => setReteach(b)));
+
+  function openPanel(id){
+    ['demo','create'].forEach(p => $('#' + p).hidden = p !== id);
+    const el = $('#' + id);
+    el.scrollIntoView({behavior:'smooth', block:'start'});
+    el.focus({preventScroll:true});
+  }
+  $('#demoBtn').addEventListener('click', e => { e.preventDefault(); openPanel('demo'); });
+  $('#createBtn').addEventListener('click', e => { e.preventDefault(); openPanel('create'); });
+
+  $('#createForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#className').value.trim() || 'Grade 7D';
+    const n = $('#students').value;
+    const box = $('#success');
+    box.hidden = false;
+    box.textContent = lang === 'ar'
+      ? `تم إنشاء «${name}» (${n} طالباً) على هذا الجهاز. الخطوة التالية: أدخل الدرجات أو استوردها من Excel، وسيظهر ملخص نقاط الضعف هنا.`
+      : `${name} created on this device (${n} students). Next: enter marks or import from Excel, and your weakness snapshot will appear here.`;
+  });
+
+  $('#langToggle').addEventListener('click', () => {
+    lang = lang === 'en' ? 'ar' : 'en';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    $$('[data-en]').forEach(el => el.textContent = el.dataset[lang]);
+    $$('[data-en-html]').forEach(el => el.innerHTML = el.dataset[lang + 'Html']);
+    setReteach($('.skill[aria-pressed="true"]'));
+  });
+</script>
+</body>
+</html>
